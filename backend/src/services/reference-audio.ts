@@ -30,7 +30,7 @@ async function resolvePublicOrRelayedAudioUrl(url: string): Promise<string> {
   if (isMediaRelayReady()) {
     return uploadLocalMediaToRelay(url)
   }
-  throw new Error('当前视频模型需要公网音色地址。请配置后端 PUBLIC_BASE_URL、或在「设置 → 存储位置」开启云存储临时中转，或切换至支持本地音色的 Seedance 2.0 / MiniMax H3。')
+  throw new Error('当前视频模型需要公网音色地址。请配置后端 PUBLIC_BASE_URL、或在「设置 → 存储位置」开启云存储临时中转，或切换至支持本地音色的 Seedance 2.0 / MiniMax H3。Agnes / Wan 3.0 也需要公网或中转地址。')
 }
 
 /** Validate before creating a paid task. M4A/AAC samples are converted without trimming the voice. */

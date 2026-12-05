@@ -2349,6 +2349,9 @@ const RESOLUTION_TIERS = {
   minimax: ['720p', '1080p'],
   'minimax-max': ['480p', '720p'],
   aliyun: ['480p', '720p', '1080p'],
+  // Agnes Flash 仅 720P；完整版 2.5 额外开放 1080P
+  'agnes-flash': ['720p'],
+  agnes: ['720p', '1080p'],
 }
 const RESOLUTION_DISPLAY = {
   volcengine: { '480p': '480p', '720p': '720p', '1080p': '720p' },
@@ -2356,12 +2359,16 @@ const RESOLUTION_DISPLAY = {
   minimax: { '480p': '768P', '720p': '768P', '1080p': '2K' },
   'minimax-max': { '480p': '480P', '720p': '768P', '1080p': '768P' },
   aliyun: { '480p': '480P', '720p': '720P', '1080p': '1080P' },
+  'agnes-flash': { '480p': '720P', '720p': '720P', '1080p': '720P' },
+  agnes: { '480p': '720P', '720p': '720P', '1080p': '1080P' },
 }
 const resolutionProvider = computed(() => {
   const provider = selectedVideoConfig.value?.provider || 'volcengine'
   const activeModel = (effectiveVideoModelLabel.value || '').toLowerCase()
   if (provider === 'volcengine' && activeModel.startsWith('doubao-seedance-2-5')) return 'volcengine-25'
   if (provider === 'minimax' && /^minimax-h3-(max|highspeed|lite)/i.test(activeModel)) return 'minimax-max'
+  if (provider === 'agnes' && activeModel.includes('flash')) return 'agnes-flash'
+  if (provider === 'agnes') return 'agnes'
   return RESOLUTION_TIERS[provider] ? provider : 'volcengine'
 })
 const resolutionOptions = computed(() => RESOLUTION_TIERS[resolutionProvider.value].map(key => ({
@@ -2447,9 +2454,15 @@ const selectedVideoConfig = computed(() => {
 })
 const isWan3Video = computed(() => selectedVideoConfig.value?.provider === 'aliyun'
   || bareModelName(videoModel.value).startsWith('wan3.0-video'))
+const isAgnesVideo = computed(() => selectedVideoConfig.value?.provider === 'agnes'
+  || bareModelName(videoModel.value).startsWith('agnes-video-'))
 
-// 参考图上限（Wan 3.0 官方 10 张，其他模型 9 张），绑定素材收集与 @名字 映射统一读取
-const refImageLimit = computed(() => isWan3Video.value ? 10 : 9)
+// 参考图上限（Wan 3.0 官方 10 张，Agnes 5 张，其他模型 9 张），绑定素材收集与 @名字 映射统一读取
+const refImageLimit = computed(() => {
+  if (isWan3Video.value) return 10
+  if (isAgnesVideo.value) return 5
+  return 9
+})
 
 // 本次生成的生效配置（模型/分辨率/时长），用于右侧小结与批量确认弹窗
 const effectiveVideoModelLabel = computed(() => {

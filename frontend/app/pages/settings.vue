@@ -841,7 +841,7 @@ const serviceTypes = computed(() => [
   { type: 'image', label: t('common.serviceType.image') },
   { type: 'video', label: t('common.serviceType.video') },
 ])
-const providers = ['gemini', 'openai', 'anthropic', 'volcengine', 'minimax', 'aliyun']
+const providers = ['gemini', 'openai', 'anthropic', 'volcengine', 'minimax', 'aliyun', 'agnes']
 const providerSelectOptions = computed(() => providers.map(p => ({ label: p, value: p })))
 const serviceMeta = computed(() => ({
   text: { label: t('common.serviceType.text'), desc: t('settings.ai.meta.text') },
@@ -898,6 +898,11 @@ const providerPresets = {
       label: '阿里云百炼 Wan 3.0',
       baseUrl: 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com',
       models: ['wan3.0-video', 'wan3.0-video-prime'],
+    },
+    agnes: {
+      label: 'Agnes Video 2.5 Flash',
+      baseUrl: 'https://api.agnes-ai.cn/v1',
+      models: ['agnes-video-2.5-flash', 'agnes-video-2.5'],
     },
   },
 }
