@@ -765,10 +765,16 @@ export async function recoverVideoTask(id: number): Promise<void> {
       stage: record.resultUrl ? 'downloading' : record.stage === 'transferring' || record.errorCode === 'delivery_failed' ? 'transferring' : 'polling', updatedAt: now() }).where(eq(schema.sysTask.id, id))
     void (async () => {
       if (record.resultUrl) {
-        await handleVideoComplete(record, record.resultUrl, parseTaskParams(record.params).resultDuration)
-        const [fresh] = await db.select().from(schema.sysTask).where(eq(schema.sysTask.id, id))
-        if (fresh?.status !== 'failed' || !record.taskId) return
-        // 签名链接可能过期：重新查询原任务拿新地址。
+        // WorkBuddy 的 content URL 依赖 CPA 反代；旧链接 404 时直接重查任务拿新签名，少打一次废下载。
+        const skipStaleDownload = record.provider === 'workbuddy'
+          && record.taskId
+          && record.errorCode === 'delivery_failed'
+        if (!skipStaleDownload) {
+          await handleVideoComplete(record, record.resultUrl, parseTaskParams(record.params).resultDuration)
+          const [fresh] = await db.select().from(schema.sysTask).where(eq(schema.sysTask.id, id))
+          if (fresh?.status !== 'failed' || !record.taskId) return
+          // 签名链接可能过期：重新查询原任务拿新地址。
+        }
       }
       const originalConfig = config ?? await recoveryConfig(record)
       // Firemux 的交付恢复是独立接口；只在其明确返回交付失败时调用。
