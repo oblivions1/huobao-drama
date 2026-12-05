@@ -17,6 +17,7 @@ const FILENAMES: Record<string, string> = {
   qwen: 'qwen-color.png',
   aliyun: 'qwen-color.png',  // 阿里云 Wan 系列与 Qwen 同属阿里，共用图标
   agnes: 'openai.png',       // Agnes 走 OpenAI Videos 兼容协议，暂用 OpenAI 图标
+  workbuddy: 'openai.png',   // CPA WorkBuddy 也走 OpenAI Videos 形状
   zhipu: 'zhipu-color.png',
   xai: 'grok.png',
   xiaomi: 'xiaomi-color.png',
@@ -47,6 +48,8 @@ const MODEL_PROVIDER_HINTS: [RegExp, string][] = [
   [/grok/i, 'xai'],
   [/^(gpt|chatgpt|o[1-9])/i, 'openai'],
   [/^agnes-/i, 'agnes'],
+  [/^kling-video-/i, 'workbuddy'],
+  [/^minimax-video-/i, 'workbuddy'],
 ]
 
 /** 模型感知的图标：模型名可识别厂商时优先，否则回退 provider */

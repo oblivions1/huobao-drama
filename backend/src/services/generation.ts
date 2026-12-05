@@ -427,7 +427,7 @@ async function processTask(id: number, config: AIConfig) {
     }
 
     const adapter = getVideoAdapter(config.provider)
-    const { isAsync, taskId, videoUrl, duration } = adapter.parseGenerateResponse(result)
+    const { isAsync, taskId, videoUrl, duration } = adapter.parseGenerateResponse(result, config)
     if (taskId) {
       await markPolling(id, taskId)
       record.taskId = taskId
@@ -501,7 +501,7 @@ async function pollTask(record: SysTaskRecord, config: AIConfig, taskId: string)
       const result = await resp.json() as any
 
       // 图片/视频 PollResponse 结构不同，这里统一按 any 取值后按 type 分支
-      const pollResp: any = adapter.parsePollResponse(result)
+      const pollResp: any = adapter.parsePollResponse(result, config)
       if (type === 'video' && pollResp.stage === 'transferring') {
         await db.update(schema.sysTask).set({ stage: 'transferring', updatedAt: now() }).where(eq(schema.sysTask.id, record.id))
       }
