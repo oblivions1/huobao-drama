@@ -166,11 +166,8 @@ export class WorkbuddyVideoAdapter implements VideoProviderAdapter {
       prompt,
       seconds: this.normalizeSeconds(record.duration, model),
       resolution: this.normalizeResolution(record.resolution, model),
-    }
-
-    // 图生视频由输入图决定比例，不要再发 aspect_ratio
-    if (!firstFrame) {
-      body.aspect_ratio = this.normalizeRatio(record.aspectRatio, model)
+      // 始终带上项目画幅；有首帧时上游可能忽略，但参考图模式下仍需显式约束竖/横屏
+      aspect_ratio: this.normalizeRatio(record.aspectRatio, model),
     }
 
     if (firstFrame) body.image = firstFrame

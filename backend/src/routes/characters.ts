@@ -12,9 +12,9 @@ import { getDramaStylePrompt } from '../services/style-preset.js'
 import { ensureCharacterFinalPrompt, ensureCharacterStylingFinalPrompt } from '../services/final-prompt.js'
 import { buildAnchoredStylingImagePrompt, getStylingsByCharacterIds } from '../services/character-stylings.js'
 import { logTaskError, logTaskStart, logTaskSuccess } from '../utils/task-logger.js'
+import { resolveDramaAssetImageSize } from '../utils/asset-image-size.js'
 
 const app = new Hono()
-const CHARACTER_IMAGE_SIZE = '1920x1080'
 
 // 用户上传的角色音色样本独立于生图和 AI 提取，跨剧集复用同一个角色绑定。
 app.post('/:id/voice', bodyLimit({ maxSize: AUDIO_MAX_BYTES + 64 * 1024,
@@ -155,9 +155,10 @@ app.post('/:id/generate-image', async (c) => {
   const stylePrompt = await getDramaStylePrompt(char.dramaId)
   const finalPrompt = await ensureCharacterFinalPrompt(char, ep.id, false, { model: body.text_model, configId: body.text_config_id ?? undefined })
   const prompt = finalPrompt || characterImagePrompt(char, stylePrompt)
+  const imageSize = await resolveDramaAssetImageSize(char.dramaId)
   try {
-    logTaskStart('CharacterImage', 'generate', { characterId: id, episodeId: ep.id, dramaId: char.dramaId })
-    const genId = await generateImage({ characterId: id, dramaId: char.dramaId, prompt, model: body.model, size: CHARACTER_IMAGE_SIZE, configId: body.config_id ?? ep.imageConfigId ?? undefined })
+    logTaskStart('CharacterImage', 'generate', { characterId: id, episodeId: ep.id, dramaId: char.dramaId, size: imageSize })
+    const genId = await generateImage({ characterId: id, dramaId: char.dramaId, prompt, model: body.model, size: imageSize, configId: body.config_id ?? ep.imageConfigId ?? undefined })
     logTaskSuccess('CharacterImage', 'generate', { characterId: id, generationId: genId })
     return success(c, { image_generation_id: genId })
   } catch (err: any) {
@@ -197,6 +198,7 @@ app.post('/batch-generate-images', async (c) => {
   if (!ep) return badRequest(c, '剧集不存在')
   const results: number[] = []
   const stylePrompt = await getDramaStylePrompt(ep.dramaId)
+  const imageSize = await resolveDramaAssetImageSize(ep.dramaId)
   const stylingsMap = includeStylings ? await getStylingsByCharacterIds(ids) : new Map()
   for (const cid of ids) {
     const [char] = await db.select().from(schema.characters).where(eq(schema.characters.id, cid))
@@ -205,7 +207,7 @@ app.post('/batch-generate-images', async (c) => {
       const finalPrompt = await ensureCharacterFinalPrompt(char, ep.id, false, { model: body.text_model, configId: body.text_config_id ?? undefined })
       const prompt = finalPrompt || characterImagePrompt(char, stylePrompt)
       try {
-        const genId = await generateImage({ characterId: cid, dramaId: char.dramaId, prompt, model: body.model, size: CHARACTER_IMAGE_SIZE, configId: body.config_id ?? ep.imageConfigId ?? undefined })
+        const genId = await generateImage({ characterId: cid, dramaId: char.dramaId, prompt, model: body.model, size: imageSize, configId: body.config_id ?? ep.imageConfigId ?? undefined })
         results.push(genId)
       } catch {}
     }
@@ -225,7 +227,7 @@ app.post('/batch-generate-images', async (c) => {
             prompt,
             referenceImages: hasBasePortrait ? [char.imageUrl!] : undefined,
             model: body.model,
-            size: CHARACTER_IMAGE_SIZE,
+            size: imageSize,
             configId: body.config_id ?? ep.imageConfigId ?? undefined,
           })
           results.push(genId)
@@ -382,6 +384,7 @@ app.post('/:id/stylings/:stylingId/generate-image', async (c) => {
   const hasBasePortrait = Boolean(char.imageUrl?.trim())
   const prompt = buildAnchoredStylingImagePrompt(basePrompt, hasBasePortrait)
 
+  const imageSize = await resolveDramaAssetImageSize(char.dramaId)
   try {
     logTaskStart('CharacterStylingImage', 'generate', {
       characterId: charId,
@@ -389,6 +392,7 @@ app.post('/:id/stylings/:stylingId/generate-image', async (c) => {
       episodeId: ep.id,
       dramaId: char.dramaId,
       anchoredToBasePortrait: hasBasePortrait,
+      size: imageSize,
     })
     const genId = await generateImage({
       characterId: charId,
@@ -397,7 +401,7 @@ app.post('/:id/stylings/:stylingId/generate-image', async (c) => {
       prompt,
       referenceImages: hasBasePortrait ? [char.imageUrl!] : undefined,
       model: body.model,
-      size: CHARACTER_IMAGE_SIZE,
+      size: imageSize,
       configId: body.config_id ?? ep.imageConfigId ?? undefined,
     })
     logTaskSuccess('CharacterStylingImage', 'generate', { characterId: charId, stylingId, generationId: genId })

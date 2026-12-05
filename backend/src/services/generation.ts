@@ -123,7 +123,7 @@ export async function generateImage(params: GenerateImageParams): Promise<number
     prompt: params.prompt,
     model: params.model || config.model,
   }, {
-    size: params.size || '1920x1080',
+    size: params.size || undefined,
     frameType: params.frameType,
     stylingId: params.stylingId,
     referenceImages: params.referenceImages,

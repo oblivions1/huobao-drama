@@ -37,7 +37,7 @@ test('kling text-to-video posts /v1/videos with resolution and aspect_ratio', ()
   })
 })
 
-test('kling image-to-video omits aspect_ratio and rejects reference materials', () => {
+test('kling image-to-video keeps aspect_ratio and rejects reference materials', () => {
   const request = adapter.buildGenerateRequest(config, {
     id: 2,
     prompt: '人物转身',
@@ -49,7 +49,7 @@ test('kling image-to-video omits aspect_ratio and rejects reference materials', 
 
   assert.equal(request.body.image, 'https://example.com/first.png')
   assert.equal(request.body.last_image, 'https://example.com/last.png')
-  assert.equal(request.body.aspect_ratio, undefined)
+  assert.equal(request.body.aspect_ratio, '16:9')
   assert.equal(request.body.resolution, '1080P')
   assert.equal(request.body.seconds, 8)
 
