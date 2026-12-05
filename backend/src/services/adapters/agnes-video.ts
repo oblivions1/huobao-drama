@@ -59,10 +59,17 @@ function isHttpUrl(url: string): boolean {
   return /^https?:\/\//i.test(url)
 }
 
-function assertHttpUrls(kind: string, urls: string[]) {
+/** Agnes 接受公网 http(s)，以及生成层把本地 static 转成的 data URL。 */
+function isAllowedMediaUrl(url: string): boolean {
+  return isHttpUrl(url) || /^data:(image|video|audio)\/[a-z0-9.+-]+;base64,/i.test(url)
+}
+
+function assertMediaUrls(kind: string, urls: string[]) {
   for (const url of urls) {
-    if (!isHttpUrl(url)) {
-      throw new Error(`Agnes ${kind} 仅支持可公网访问的 HTTP(S) URL`)
+    if (!isAllowedMediaUrl(url)) {
+      throw new Error(
+        `Agnes ${kind} 仅支持 data URL 或可公网访问的 HTTP(S) URL（本地 static 路径需由生成层先归一化）`,
+      )
     }
   }
 }
@@ -169,7 +176,7 @@ export class AgnesVideoAdapter implements VideoProviderAdapter {
       ...refVideos,
       ...refAudios,
     ]
-    assertHttpUrls('媒体', mediaUrls)
+    assertMediaUrls('媒体', mediaUrls)
 
     const body: Record<string, unknown> = {
       model,

@@ -152,10 +152,20 @@ test('Agnes parses create/poll responses and builds /agnesapi poll URL', () => {
   })
 })
 
-test('Agnes rejects non-HTTP media URLs', () => {
-  assert.throws(() => adapter.buildGenerateRequest(config, {
+test('Agnes accepts data:image media and rejects raw static paths', () => {
+  const dataUrl = 'data:image/png;base64,iVBORw0KGgo='
+  const request = adapter.buildGenerateRequest(config, {
     id: 8,
-    prompt: 'local',
-    firstFrameUrl: 'data:image/png;base64,abc',
-  }), /HTTP\(S\) URL/)
+    prompt: 'local normalized',
+    firstFrameUrl: dataUrl,
+    duration: 5,
+  })
+  assert.equal(request.body.first_frame, dataUrl)
+  assert.equal(request.body.mode, 'keyframe')
+
+  assert.throws(() => adapter.buildGenerateRequest(config, {
+    id: 9,
+    prompt: 'raw static',
+    firstFrameUrl: 'static/images/a.bin',
+  }), /data URL 或可公网访问/)
 })
