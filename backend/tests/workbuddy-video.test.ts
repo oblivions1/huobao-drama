@@ -85,6 +85,26 @@ test('minimax-video-h3 maps resolution and enforces frame/reference exclusivity'
   }), /互斥/)
 })
 
+test('WorkBuddy accepts data:image reference URLs from local static normalization', () => {
+  const mmConfig = { ...config, model: 'minimax-video-h3' }
+  const dataUrl = 'data:image/png;base64,iVBORw0KGgo='
+  const request = adapter.buildGenerateRequest(mmConfig, {
+    id: 6,
+    prompt: '以参考图角色奔跑',
+    referenceImageUrls: JSON.stringify([dataUrl]),
+    duration: 5,
+    resolution: '720p',
+  })
+  assert.deepEqual(request.body.reference_images, [dataUrl])
+  assert.equal(request.body.image, undefined)
+
+  assert.throws(() => adapter.buildGenerateRequest(mmConfig, {
+    id: 7,
+    prompt: 'local path',
+    referenceImageUrls: JSON.stringify(['static/images/a.bin']),
+  }), /data URL 或可公网访问/)
+})
+
 test('WorkBuddy parses create/poll and absolutizes relative content URL', () => {
   const created = adapter.parseGenerateResponse({
     id: 'vid_abc',

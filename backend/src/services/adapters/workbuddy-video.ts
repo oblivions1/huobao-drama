@@ -54,10 +54,17 @@ function isHttpUrl(url: string): boolean {
   return /^https?:\/\//i.test(url)
 }
 
-function assertHttpUrls(kind: string, urls: string[]) {
+/** WorkBuddy 输入图接受 data URL 或公网 http(s)；参考音/视频同理（data 由 Hub 预上传）。 */
+function isAllowedMediaUrl(url: string): boolean {
+  return isHttpUrl(url) || /^data:(image|video|audio)\/[a-z0-9.+-]+;base64,/i.test(url)
+}
+
+function assertMediaUrls(kind: string, urls: string[]) {
   for (const url of urls) {
-    if (!isHttpUrl(url)) {
-      throw new Error(`WorkBuddy ${kind} 仅支持可公网访问的 HTTP(S) URL`)
+    if (!isAllowedMediaUrl(url)) {
+      throw new Error(
+        `WorkBuddy ${kind} 仅支持 data URL 或可公网访问的 HTTP(S) URL（本地 static 路径需由生成层先归一化）`,
+      )
     }
   }
 }
@@ -152,7 +159,7 @@ export class WorkbuddyVideoAdapter implements VideoProviderAdapter {
       ...refVideos,
       ...refAudios,
     ]
-    assertHttpUrls('媒体', mediaUrls)
+    assertMediaUrls('媒体', mediaUrls)
 
     const body: Record<string, unknown> = {
       model,
