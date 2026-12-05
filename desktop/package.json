@@ -1,7 +1,7 @@
 {
   "name": "huobao-drama-desktop",
   "productName": "HuobaoDrama",
-  "version": "5.0.6",
+  "version": "5.0.7",
   "private": true,
   "description": "火宝短剧桌面版（Electron 壳）",
   "author": "Huobao",
@@ -12,8 +12,9 @@
     "rebuild:native": "electron-builder install-app-deps",
     "postinstall": "electron-builder install-app-deps",
     "dev": "npm run build:backend && npm run build:main && electron .",
-    "dist": "npm run build:backend && npm run build:main && node scripts/prepare-resources.mjs && electron-builder --mac",
-    "dist:win": "npm run build:backend && npm run build:main && node scripts/prepare-resources.mjs && electron-builder --win",
+    "dist": "npm run build:frontend && npm run build:backend && npm run build:main && node scripts/prepare-resources.mjs && electron-builder --mac",
+    "dist:win": "npm run build:frontend && npm run build:backend && npm run build:main && node scripts/prepare-resources.mjs && electron-builder --win",
+    "build:frontend": "npm --prefix ../frontend run generate",
     "feed": "node scripts/make-update-feed.mjs",
     "publish": "node scripts/publish-release.mjs"
   },
