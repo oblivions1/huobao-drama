@@ -28,44 +28,18 @@ if vram < 70:
     print("提示: 当前显存适合 TI2V-5B；不要下 I2V-A14B")
 PY
 
-echo "==> 2) 克隆 Wan2.2（优先国内可达镜像，GitHub 直连常极慢）"
-clone_wan22() {
-  local dest="$1"
-  local urls=(
-    "https://ghfast.top/https://github.com/Wan-Video/Wan2.2.git"
-    "https://gitclone.com/github.com/Wan-Video/Wan2.2"
-    "https://github.com/Wan-Video/Wan2.2.git"
-  )
-  local url
-  for url in "${urls[@]}"; do
-    echo "try: $url"
-    rm -rf "$dest"
-    if git clone --depth 1 "$url" "$dest"; then
-      return 0
-    fi
-  done
-  # 再退：codeload tar（有时比 git 协议稳）
-  echo "try: codeload tarball"
-  rm -rf "$dest" /tmp/Wan2.2.tgz /tmp/Wan2.2-src
-  mkdir -p /tmp/Wan2.2-src
-  if curl -L --retry 8 --retry-delay 2 -o /tmp/Wan2.2.tgz \
-      "https://ghfast.top/https://codeload.github.com/Wan-Video/Wan2.2/tar.gz/refs/heads/main" \
-    || curl -L --retry 8 --retry-delay 2 -o /tmp/Wan2.2.tgz \
-      "https://codeload.github.com/Wan-Video/Wan2.2/tar.gz/refs/heads/main"; then
-    tar -xzf /tmp/Wan2.2.tgz -C /tmp/Wan2.2-src
-    local extracted
-    extracted="$(find /tmp/Wan2.2-src -maxdepth 1 -type d -name 'Wan2.2-*' | head -n1)"
-    if [[ -n "$extracted" && -f "$extracted/generate.py" ]]; then
-      mv "$extracted" "$dest"
-      return 0
-    fi
-  fi
-  return 1
-}
-if [[ ! -f "$REPO_DIR/generate.py" ]]; then
-  clone_wan22 "$REPO_DIR" || { echo "Wan2.2 代码下载失败"; exit 1; }
-else
+echo "==> 2) 准备 Wan2.2 代码"
+if [[ -f "$REPO_DIR/generate.py" ]]; then
   echo "repo exists: $REPO_DIR"
+elif [[ -f "$WS/Wan2.2.tgz" ]]; then
+  echo "从上传包解压 $WS/Wan2.2.tgz"
+  rm -rf "$REPO_DIR"
+  tar -xzf "$WS/Wan2.2.tgz" -C "$WS"
+  [[ -f "$REPO_DIR/generate.py" ]] || { echo "Wan2.2.tgz 解压后缺少 generate.py"; exit 1; }
+else
+  echo "未找到 $REPO_DIR/generate.py，也没有 $WS/Wan2.2.tgz"
+  echo "请先本机上传 Wan2.2.tgz 到 /workspace，或手动放入代码后重跑。"
+  exit 1
 fi
 
 

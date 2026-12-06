@@ -59,3 +59,9 @@ desktop/build/
 desktop/dist/
 desktop/release/
 desktop/resources/
+
+# local upload artifacts for Radeon Cloud
+research/Wan2.2/
+research/Wan2.2.tgz
+research/modelscope-wan22-videos.tgz
+

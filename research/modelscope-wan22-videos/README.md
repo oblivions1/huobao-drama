@@ -19,14 +19,24 @@ bash /workspace/modelscope-wan22-videos/setup_radeon48.sh
 
 脚本会：验 GPU → 克隆 Wan2.2（优先镜像）→ venv（复用 ROCm torch）→ 下 `Wan-AI/Wan2.2-TI2V-5B` → 写 `.env.radeon48`。
 
-若卡在 `Cloning into ... Wan2.2`，`Ctrl+C` 后手动：
+若卡在 `Cloning into ... Wan2.2`：云上 GitHub 经常不可用，**不要再 git clone**。
+
+本机已备好上传包：
+- `research/Wan2.2.tgz`（代码，约 8MB）
+- `research/modelscope-wan22-videos.tgz`（服务脚本）
+
+Jupyter 上传到 `/workspace` 后：
 
 ```bash
-rm -rf /workspace/Wan2.2
-git clone --depth 1 https://ghfast.top/https://github.com/Wan-Video/Wan2.2.git /workspace/Wan2.2
-# 成功后再跑 setup（已有 generate.py 会跳过克隆）
+# 先 Ctrl+C 停掉卡住的 clone
+cd /workspace
+rm -rf Wan2.2 modelscope-wan22-videos
+tar -xzf Wan2.2.tgz
+tar -xzf modelscope-wan22-videos.tgz
 bash /workspace/modelscope-wan22-videos/setup_radeon48.sh
 ```
+
+有 `Wan2.2/generate.py` 时脚本不再联网拉代码。
 
 ### 2. 启动服务
 
