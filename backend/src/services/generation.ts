@@ -766,7 +766,7 @@ export async function recoverVideoTask(id: number): Promise<void> {
     void (async () => {
       if (record.resultUrl) {
         // WorkBuddy 的 content URL 依赖 CPA 反代；旧链接 404 时直接重查任务拿新签名，少打一次废下载。
-        const skipStaleDownload = record.provider === 'workbuddy'
+        const skipStaleDownload = (record.provider === 'workbuddy' || record.provider === 'selfhost')
           && record.taskId
           && record.errorCode === 'delivery_failed'
         if (!skipStaleDownload) {

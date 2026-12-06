@@ -10,6 +10,7 @@ import { MiniMaxVideoAdapter } from './minimax-video'
 import { AliyunWanVideoAdapter } from './aliyun-wan-video'
 import { AgnesVideoAdapter } from './agnes-video'
 import { WorkbuddyVideoAdapter } from './workbuddy-video'
+import { SelfhostVideoAdapter } from './selfhost-video'
 import type { ImageProviderAdapter, VideoProviderAdapter } from './types'
 
 // 图片 Adapter 注册表
@@ -26,6 +27,7 @@ export const videoAdapters: Record<string, VideoProviderAdapter> = {
   aliyun: new AliyunWanVideoAdapter(),
   agnes: new AgnesVideoAdapter(),
   workbuddy: new WorkbuddyVideoAdapter(),
+  selfhost: new SelfhostVideoAdapter(),
 }
 
 /**

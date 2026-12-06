@@ -1,0 +1,8 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.0.0
+python-multipart>=0.0.9
+httpx>=0.27.0
+Pillow>=10.0.0
+# 权重与推理依赖以 Notebook 镜像预装的 ROCm torch 为准；
+# Wan2.2 仓库自身的 requirements 在 setup_wan22.sh 里安装。

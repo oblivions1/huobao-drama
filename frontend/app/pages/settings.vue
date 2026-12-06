@@ -841,7 +841,7 @@ const serviceTypes = computed(() => [
   { type: 'image', label: t('common.serviceType.image') },
   { type: 'video', label: t('common.serviceType.video') },
 ])
-const providers = ['gemini', 'openai', 'anthropic', 'volcengine', 'minimax', 'aliyun', 'agnes', 'workbuddy']
+const providers = ['gemini', 'openai', 'anthropic', 'volcengine', 'minimax', 'aliyun', 'agnes', 'workbuddy', 'selfhost']
 const providerSelectOptions = computed(() => providers.map(p => ({ label: p, value: p })))
 const serviceMeta = computed(() => ({
   text: { label: t('common.serviceType.text'), desc: t('settings.ai.meta.text') },
@@ -908,6 +908,11 @@ const providerPresets = {
       label: 'CPA WorkBuddy（Kling / MiniMax H3）',
       baseUrl: 'http://192.168.31.160:8317/v1',
       models: ['kling-video-v3', 'minimax-video-h3'],
+    },
+    selfhost: {
+      label: '自建 / 魔塔研究（Wan2.2 I2V-A14B）',
+      baseUrl: 'http://127.0.0.1:8787/v1',
+      models: ['wan2.2-i2v-a14b', 'wan2.2-ti2v-5b', 'research-i2v'],
     },
   },
 }

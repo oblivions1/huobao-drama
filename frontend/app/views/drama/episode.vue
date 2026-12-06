@@ -2355,6 +2355,8 @@ const RESOLUTION_TIERS = {
   // WorkBuddy：kling 720P/1080P；minimax-video-h3 768P/2K
   'workbuddy-kling': ['720p', '1080p'],
   'workbuddy-minimax': ['720p', '1080p'],
+  // 自建 Wan2.2：研究默认 720P（A14B / 5B）
+  selfhost: ['720p'],
 }
 const RESOLUTION_DISPLAY = {
   volcengine: { '480p': '480p', '720p': '720p', '1080p': '720p' },
@@ -2366,6 +2368,7 @@ const RESOLUTION_DISPLAY = {
   agnes: { '480p': '720P', '720p': '720P', '1080p': '1080P' },
   'workbuddy-kling': { '480p': '720P', '720p': '720P', '1080p': '1080P' },
   'workbuddy-minimax': { '480p': '768P', '720p': '768P', '1080p': '2K' },
+  selfhost: { '480p': '720P', '720p': '720P', '1080p': '720P' },
 }
 const resolutionProvider = computed(() => {
   const provider = selectedVideoConfig.value?.provider || 'volcengine'
@@ -2376,6 +2379,7 @@ const resolutionProvider = computed(() => {
   if (provider === 'agnes') return 'agnes'
   if (provider === 'workbuddy' && activeModel.includes('minimax')) return 'workbuddy-minimax'
   if (provider === 'workbuddy') return 'workbuddy-kling'
+  if (provider === 'selfhost') return 'selfhost'
   return RESOLUTION_TIERS[provider] ? provider : 'volcengine'
 })
 const resolutionOptions = computed(() => RESOLUTION_TIERS[resolutionProvider.value].map(key => ({
