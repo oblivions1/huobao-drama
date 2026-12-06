@@ -64,8 +64,14 @@ def main() -> int:
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
 
+    # 优先用带 ROCm torch 的解释器（venv 若没继承到系统 site 会缺 torch）
+    py = (
+        os.environ.get("WAN22_PYTHON")
+        or os.environ.get("PYTHON")
+        or sys.executable
+    )
     cmd = [
-        sys.executable,
+        py,
         str(generate),
         "--task", task,
         "--size", args.size,

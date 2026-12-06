@@ -20,6 +20,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -172,14 +173,56 @@ def _size_for_ratio(aspect_ratio: str, model: str) -> str:
     return "1280*720"
 
 
+def _resolve_torch_python() -> str:
+    """找到能 import torch 的解释器；Radeon 上 venv 常继承不到 ROCm torch。"""
+    candidates = [
+        os.environ.get("WAN22_PYTHON", "").strip(),
+        os.environ.get("PYTHON", "").strip(),
+        sys.executable,
+        "/usr/bin/python3",
+        "python3",
+        "python",
+    ]
+    seen: set[str] = set()
+    for cand in candidates:
+        if not cand or cand in seen:
+            continue
+        seen.add(cand)
+        try:
+            probe = subprocess.run(
+                [cand, "-c", "import torch; print(torch.__version__)"],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            if probe.returncode == 0 and probe.stdout.strip():
+                return cand
+        except Exception:
+            continue
+    raise RuntimeError(
+        "找不到带 torch 的 Python。请在环境中设置 WAN22_PYTHON=/path/to/python"
+    )
+
+
+_TORCH_PYTHON: Optional[str] = None
+
+
+def _torch_python() -> str:
+    global _TORCH_PYTHON
+    if not _TORCH_PYTHON:
+        _TORCH_PYTHON = _resolve_torch_python()
+    return _TORCH_PYTHON
+
+
 def _run_wan22(job_id: str, body: VideoCreate, image_path: Optional[Path], out_mp4: Path) -> None:
     runner = APP_ROOT / "wan22_runner.py"
     if not runner.exists():
         raise RuntimeError(f"missing runner: {runner}")
     size = _size_for_ratio(body.aspect_ratio or "16:9", body.model)
     seconds = int(float(body.seconds))
+    py = _torch_python()
     cmd = [
-        os.environ.get("PYTHON", "python"),
+        py,
         str(runner),
         "--ckpt-dir", WAN_CKPT,
         "--repo-dir", WAN_REPO,
@@ -192,6 +235,8 @@ def _run_wan22(job_id: str, body: VideoCreate, image_path: Optional[Path], out_m
     if image_path:
         cmd.extend(["--image", str(image_path)])
     env = os.environ.copy()
+    env["WAN22_PYTHON"] = py
+    env["PYTHON"] = py
     env.setdefault("PYTORCH_HIP_ALLOC_CONF", "expandable_segments:True")
     env.setdefault("HSA_ENABLE_SDMA", "0")
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
