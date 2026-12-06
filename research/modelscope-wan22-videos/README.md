@@ -17,7 +17,16 @@ cp -a huobao-drama/research/modelscope-wan22-videos /workspace/
 bash /workspace/modelscope-wan22-videos/setup_radeon48.sh
 ```
 
-脚本会：验 GPU → 克隆 Wan2.2 → venv（复用 ROCm torch）→ 下 `Wan-AI/Wan2.2-TI2V-5B` → 写 `.env.radeon48`。
+脚本会：验 GPU → 克隆 Wan2.2（优先镜像）→ venv（复用 ROCm torch）→ 下 `Wan-AI/Wan2.2-TI2V-5B` → 写 `.env.radeon48`。
+
+若卡在 `Cloning into ... Wan2.2`，`Ctrl+C` 后手动：
+
+```bash
+rm -rf /workspace/Wan2.2
+git clone --depth 1 https://ghfast.top/https://github.com/Wan-Video/Wan2.2.git /workspace/Wan2.2
+# 成功后再跑 setup（已有 generate.py 会跳过克隆）
+bash /workspace/modelscope-wan22-videos/setup_radeon48.sh
+```
 
 ### 2. 启动服务
 
