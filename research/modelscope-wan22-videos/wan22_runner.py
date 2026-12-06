@@ -64,10 +64,11 @@ def main() -> int:
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    # 优先用带 ROCm torch 的解释器（venv 若没继承到系统 site 会缺 torch）
+    # 优先用带 ROCm torch 的解释器（Radeon Cloud 镜像固定在 /opt/venv）
     py = (
         os.environ.get("WAN22_PYTHON")
         or os.environ.get("PYTHON")
+        or ("/opt/venv/bin/python3" if Path("/opt/venv/bin/python3").exists() else "")
         or sys.executable
     )
     cmd = [
