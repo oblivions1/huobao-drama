@@ -75,8 +75,8 @@ def main() -> int:
         "--offload_model", "True",
         "--convert_model_dtype",
     ]
-    # A14B 在 192G 上可不强制 t5_cpu；5B 在 24G 才必需。192G 默认不挂，加快一点。
-    if task == "ti2v-5B" and os.environ.get("WAN22_FORCE_T5_CPU", "0") == "1":
+    # 48G+ 默认可不挂 t5_cpu；OOM 时在环境里设 WAN22_FORCE_T5_CPU=1
+    if os.environ.get("WAN22_FORCE_T5_CPU", "0") == "1":
         cmd.extend(["--t5_cpu"])
 
     if has_image:

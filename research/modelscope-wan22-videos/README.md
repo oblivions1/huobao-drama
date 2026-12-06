@@ -1,66 +1,75 @@
-# 魔塔 AMD：Wan2.2-I2V-A14B + OpenAI Videos 兼容服务
+# 自建 Wan2.2 Videos API（火宝 `selfhost`）
 
-研究用自建视频后端。火宝设置里选 **provider=`selfhost`**，对接本服务的 `/v1/videos`。
+研究用 OpenAI Videos 兼容服务：`/v1/videos`。
 
-## 机器
+## 你现在这台：AMD Radeon Cloud · 约 48G 显存（推荐）
 
-- 魔搭 **AMD GPU 环境**：23 核 / 200G 内存 / **192G 显存** / ROCm 7.2
-- 权重与代码只放 **`/mnt/workspace`**（关机后其它目录会丢）
-- 无 Docker、HuggingFace 常不通 → 权重用 **ModelScope** 下载
-- **必须复用系统 ROCm torch**，不要 `pip install torch`（会装成 CUDA）
+主模型用 **`Wan2.2-TI2V-5B`**，不要下 A14B。
 
-## 一键准备
+### 1. 把代码放到 `/workspace`
 
-把本目录拷到 Notebook 的 `/mnt/workspace/modelscope-wan22-videos`，然后：
+在 Jupyter **Terminal**：
+
+```bash
+cd /workspace
+git clone --depth 1 https://github.com/oblivions1/huobao-drama.git
+cp -a huobao-drama/research/modelscope-wan22-videos /workspace/
+bash /workspace/modelscope-wan22-videos/setup_radeon48.sh
+```
+
+脚本会：验 GPU → 克隆 Wan2.2 → venv（复用 ROCm torch）→ 下 `Wan-AI/Wan2.2-TI2V-5B` → 写 `.env.radeon48`。
+
+### 2. 启动服务
+
+```bash
+source /workspace/venvs/wan22/bin/activate
+set -a; source /workspace/modelscope-wan22-videos/.env.radeon48; set +a
+cd /workspace/modelscope-wan22-videos
+python server.py
+```
+
+检查：`curl http://127.0.0.1:8787/healthz`
+
+### 3. 火宝对接
+
+| 项 | 值 |
+|---|---|
+| provider | `selfhost` |
+| Base URL | `http://127.0.0.1:8787/v1`（需 SSH 隧道把远端 8787 转到本机） |
+| API Key | `sk-research` |
+| 模型 | `wan2.2-ti2v-5b` |
+
+SSH 隧道示例（本机 PowerShell）：
+
+```powershell
+ssh -N -L 8787:127.0.0.1:8787 <平台给你的 SSH 账号>
+```
+
+TI2V-5B 支持文生与图生；竖屏用 `704*1280`（服务会按 `aspect_ratio` 选）。单条约分钟级出约 5 秒片。
+
+若 OOM，编辑 `.env.radeon48` 设 `WAN22_FORCE_T5_CPU=1` 后重启。
+
+---
+
+## 魔塔 192G 空闲时（可选 A14B）
 
 ```bash
 bash /mnt/workspace/modelscope-wan22-videos/setup_amd.sh
 ```
 
-会：校验 GPU → 克隆 Wan2.2 → 建 venv（`--system-site-packages`）→ 下载 `Wan-AI/Wan2.2-I2V-A14B` → 写 `.env.amd`。
+主模型 `wan2.2-i2v-a14b`，路径默认 `/mnt/workspace`。192G 拥挤开不了就继续用上面的 48G + 5B。
 
-A14B 权重很大，注意 workspace 配额（约 100GB）。不够就只下 I2V-A14B，不要同时堆 H3/5B。
+---
 
-## 启动
-
-```bash
-source /mnt/workspace/venvs/wan22/bin/activate
-set -a; source /mnt/workspace/modelscope-wan22-videos/.env.amd; set +a
-cd /mnt/workspace/modelscope-wan22-videos
-python server.py
-```
-
-健康检查：`curl http://127.0.0.1:8787/healthz`
-
-## 火宝对接
-
-| 项 | 值 |
-|---|---|
-| provider | `selfhost` |
-| Base URL | `http://<可达地址>:8787/v1` |
-| API Key | `sk-research`（或你在 `.env.amd` 改的） |
-| 模型 | `wan2.2-i2v-a14b` |
-
-本地联调可不占 GPU：
+## 本地 mock 联调（不占 GPU）
 
 ```bash
 SELFHOST_ENGINE=mock SELFHOST_API_KEY=sk-research python server.py
 ```
 
-## 推理说明
-
-- 主模型 **I2V-A14B**：必须带首帧/图（火宝 `image`）
-- 单条约 **8–15 分钟** / 约 5 秒片（研究级，非商用速度）
-- 单卡串行，服务内已加锁，勿并发砸多任务
-- 开源权重**没有** Seedance 那种「拒真人参考图」硬门；肖像权仍自负
-
 ## 接口
 
 - `GET /v1/models`
-- `POST /v1/videos`（body 与 WorkBuddy 同形：`prompt` / `image` / `seconds` / `aspect_ratio` …）
+- `POST /v1/videos`
 - `GET /v1/videos/{id}`
 - `GET /v1/videos/{id}/content?t=...`
-
-## 可选：TI2V-5B
-
-24G CUDA 环境或想快速试跑时，另下 `Wan-AI/Wan2.2-TI2V-5B`，火宝模型填 `wan2.2-ti2v-5b`，并把 `WAN22_CKPT_DIR` 指到 5B 目录。

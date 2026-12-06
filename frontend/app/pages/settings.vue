@@ -910,9 +910,9 @@ const providerPresets = {
       models: ['kling-video-v3', 'minimax-video-h3'],
     },
     selfhost: {
-      label: '自建 / 魔塔研究（Wan2.2 I2V-A14B）',
+      label: '自建 / 研究（Wan2.2 TI2V-5B · 48G）',
       baseUrl: 'http://127.0.0.1:8787/v1',
-      models: ['wan2.2-i2v-a14b', 'wan2.2-ti2v-5b', 'research-i2v'],
+      models: ['wan2.2-ti2v-5b', 'wan2.2-i2v-a14b', 'research-i2v'],
     },
   },
 }
